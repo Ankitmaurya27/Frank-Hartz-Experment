@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Physics Lab REC BANDA | Franck–Hertz Experiment</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{--bg:#f4f8ff;--panel:#ffffffb8;--ink:#0b2a66;--mute:#46618f;--line:#0b2a6644;--grid:#0b2a6614;--acc:#ff7a2a;--accT:color-mix(in srgb,var(--acc) 60%,var(--ink));--sans:"Bricolage Grotesque",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a2e78;--panel:#0a2a6b88;--ink:#eef4ff;--mute:#adc4f0;--line:#eef4ff59;--grid:#eef4ff1a}}
+:root[data-theme="dark"]{--bg:#0a2e78;--panel:#0a2a6b88;--ink:#eef4ff;--mute:#adc4f0;--line:#eef4ff59;--grid:#eef4ff1a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/28px 28px,var(--bg);background-color:var(--bg);color:var(--ink);font:400 17px/1.65 "Source Serif 4",Georgia,serif}
+:focus-visible{outline:2px solid var(--accT);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hero{padding-top:44px;padding-bottom:22px}
+h1{font:700 clamp(34px,5.6vw,66px)/1.02 var(--sans);letter-spacing:-.03em;margin:0 0 14px;max-width:16ch}
+.sub{max-width:60ch;color:var(--mute);margin:0 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:2px;padding:7px 14px;cursor:pointer;font:500 14px var(--sans);display:flex;flex-direction:column;align-items:center;min-width:78px;transition:box-shadow .2s,border-color .2s}
+.chip b{font-size:19px}.chip small{font-size:11px;color:var(--mute)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#0a0f1f}.chip.on small{color:#0a0f1fcc}
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:18px;align-items:stretch}
+.view{position:relative;border-radius:2px;overflow:hidden;min-height:480px;background:linear-gradient(#ffffff14 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/32px 32px,radial-gradient(110% 90% at 50% 20%,#0d3a8f,#041436 78%);border:1px solid var(--ink);outline:1px solid var(--line);outline-offset:5px}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font:600 12px var(--sans);padding:3px 9px;border-radius:8px;background:#080e20b8;color:#dbe6ff;border:1px solid #a0b4ff33;white-space:nowrap}
+.hud{position:absolute;left:14px;bottom:14px;display:flex;gap:10px}
+.hud div{background:#080e20b8;border:1px solid #a0b4ff33;border-radius:12px;padding:6px 14px;color:#e8edfb}
+.hud b{font:700 28px var(--sans);color:var(--acc);font-variant-numeric:tabular-nums}
+.hud span{display:block;font:500 11px var(--sans);color:#98a5c8}
+.hint{position:absolute;right:14px;bottom:14px;margin:0;font:500 12px var(--sans);color:#98a5c8}
+.fail{position:absolute;inset:0;display:grid;place-items:center;color:#dbe6ff;padding:24px;text-align:center}
+.panel{background:var(--panel);border:1px solid var(--ink);border-radius:2px;padding:22px;outline:1px solid var(--line);outline-offset:5px}
+.panel h2{font:700 30px/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 6px;color:var(--accT)}
+.mute{color:var(--mute);margin:0 0 6px;font-size:15px;line-height:1.5}
+label{display:block;font:600 14px var(--sans);margin:14px 0 4px}
+output{float:right;color:var(--accT);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;gap:10px;margin:14px 0}
+button{font:600 14px var(--sans);cursor:pointer;border-radius:2px;padding:9px 16px}
+.main{background:var(--acc);color:#0a0f1f;border:0}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+#plot{width:100%;height:230px;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stats div{border-top:2px solid var(--acc);padding-top:6px}
+.stats b{display:block;font:700 18px var(--sans)}
+.stats span{font:500 11px/1.3 var(--sans);color:var(--mute)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:36px;margin:56px auto 48px}
+.notes h3,.wrap>h2{font:700 22px var(--sans);letter-spacing:-.01em;margin:0 0 8px}
+.notes p{margin:0;max-width:56ch}
+.tw{overflow-x:auto;margin-bottom:36px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 13px var(--sans);color:var(--mute)}
+tr[data-i]{cursor:pointer}
+tr.on td{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+footer{color:var(--mute);font-size:14px;padding-bottom:40px;max-width:80ch}
+.vrbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 0}.vrbar .mute{margin:0;max-width:56ch}.vrbar .main{padding:12px 22px;font-size:16px}#vr:disabled{opacity:.6;cursor:default}
+@media (max-width:860px){.stage{grid-template-columns:1fr}.view{min-height:400px}}
+
+/* Virtual Labs-inspired learning interface */
+:root{--bg:#fff;--panel:#fff;--ink:#263b55;--mute:#64758b;--line:#dce3ea;--grid:#eef2f6;--acc:#f47721;--accT:#398fb6}
+:root,:root:not([data-theme=light]){--bg:#fff;--panel:#fff;--ink:#263b55;--mute:#64758b;--line:#dce3ea;--grid:#eef2f6}body{background:#fff;color:#263b55;font:400 16px/1.55 Arial, sans-serif}
+.vl-top{height:104px;background:#fff;border-bottom:9px solid #f47721;display:flex;align-items:center;gap:24px;padding:0 24px}
+.vl-brand{display:flex;align-items:center;gap:12px;font:700 26px Arial;color:#267da7}
+.vl-brand small{display:block;font:12px Arial;color:#7c8793}
+.vl-flask{width:48px;height:48px;border:3px solid #3697b9;border-radius:12px;display:grid;place-items:center;color:#79b83b}
+.vl-shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 104px)}
+.vl-sidebar{border-right:1px solid #e2e7ec;padding:26px 14px;background:#fff}
+.vl-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:18px}
+.vl-nav button{border:0;background:transparent;text-align:left;color:#435b76;font:600 17px Arial;padding:11px 14px;border-radius:4px}
+.vl-nav button:hover,.vl-nav button.active{color:#f47721;background:#fff5ed}
+.vl-content{min-width:0;padding:26px clamp(16px,3vw,46px) 50px}
+.vl-crumb{font-size:clamp(18px,2.2vw,28px);color:#4c8fb4;margin:0 0 26px}
+.vl-page{display:none}.vl-page.active{display:block}
+.vl-page h2{font:500 30px Arial;color:#3995bd;margin:0 0 18px;text-align:right;border-bottom:1px solid #e5e9ed;padding-bottom:12px}
+.vl-page h3{color:#344f6d;font:700 21px Arial;margin:22px 0 8px}
+.vl-card{border:1px solid #e1e7ed;border-radius:8px;background:#fff;padding:20px;margin:14px 0;box-shadow:0 2px 8px #1b35500a}
+.vl-callout{border-left:4px solid #f47721;background:#fff8f2;padding:13px 16px;margin:14px 0}
+.vl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.vl-field label{margin:0 0 5px;font-size:13px;color:#52667c}
+.vl-field input,.vl-field select,.vl-field textarea{width:100%;border:1px solid #cbd5df;border-radius:5px;padding:10px;font:15px Arial;color:#263b55;background:#fff}
+.vl-btn{background:#f47721;color:white;border:0;border-radius:5px;padding:10px 16px;font-weight:700}
+.vl-btn.secondary{background:#edf3f7;color:#344f6d;border:1px solid #d7e0e8}
+.vl-chip{display:inline-block;border:1px solid #d5e0e8;border-radius:20px;padding:5px 10px;margin:3px;font-size:13px}
+#view{min-height:430px}.stage{grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr)}
+#chips .chip{border-radius:6px;border-color:#cbd7e2;background:#f7fafc;color:#334b65}
+#chips .chip.on{background:#f47721;border-color:#f47721;color:#fff}
+.panel{border-radius:8px;outline:0;box-shadow:0 2px 10px #102c4a12}
+.panel h2{text-align:left}
+.vl-quiz-q{padding:14px 0;border-bottom:1px solid #e6ebef}
+.vl-quiz-q label{display:flex;gap:9px;align-items:flex-start;font-weight:400;margin:9px 0}
+.vl-quiz-q input{margin-top:4px}
+#quizResult{font-weight:700;color:#247d58;margin-top:12px}
+#tbl{font-family:Arial}#tbl th{background:#f2f6f9}
+.vl-parts button{margin:4px 5px 4px 0}
+.vl-parts button.selected{background:#f47721;color:white}
+.vl-part-info{min-height:50px;color:#536a82}
+.vrbar{margin:14px 0}
+@media(max-width:760px){.vl-shell{grid-template-columns:1fr}.vl-sidebar{padding:8px 12px;border-right:0;border-bottom:1px solid #e2e7ec}.vl-nav{position:static;flex-direction:row;overflow-x:auto;gap:2px}.vl-nav button{white-space:nowrap;font-size:14px;padding:9px}.vl-content{padding:18px 14px}.vl-top{height:82px}.stage{grid-template-columns:1fr}.vl-page h2{text-align:left}.vl-brand{font-size:22px}}
+</style></head><body>
+<header class="vl-top">
+  <div class="vl-brand"><span class="vl-flask"><i class="fa-solid fa-flask"></i>⚗</span><span>Virtual Physics Lab REC BANDA <small>Interactive learning environment</small></span></div>
+</header>
+<div class="vl-shell">
+<aside class="vl-sidebar"><nav class="vl-nav" aria-label="Experiment sections"><button type="button" data-page="aim" class="active">Aim</button><button type="button" data-page="theory" class="">Theory</button><button type="button" data-page="pretest" class="">Pretest</button><button type="button" data-page="procedure" class="">Procedure</button><button type="button" data-page="simulation" class="">Simulation</button><button type="button" data-page="posttest" class="">Posttest</button><button type="button" data-page="references" class="">References</button><button type="button" data-page="feedback" class="">Feedback</button></nav></aside>
+<main class="vl-content">
+<div class="vl-crumb">Physical Sciences › Basics of Physics › Experiments</div>
+<section class="vl-page active" id="page-aim"><h2>Aim</h2>
+<div class="vl-card"><h3>To verify the Franck–Hertz experiment with different inert gases</h3>
+<p>To study the quantized energy levels of atoms by observing the variation of collector current with accelerating voltage, and to estimate the first excitation energy of selected gases from the spacing between successive current minima.</p>
+<div class="vl-callout"><b>Learning outcome:</b> Understand inelastic collisions, excitation energy and the evidence for discrete atomic energy levels.</div></div>
+</section>
+<section class="vl-page" id="page-theory"><h2>Theory</h2>
+<div class="vl-card"><h3>Principle</h3><p>Electrons emitted by a heated cathode are accelerated through a low-pressure gas. At low electron energies, collisions are mainly elastic. When an electron gains enough energy to excite a gas atom, it loses a discrete amount of energy in an inelastic collision. Fewer electrons then reach the collector, producing a dip in collector current.</p>
+<h3>Energy relation</h3><p><b>E = eV</b>. For an electron accelerated through a potential difference of V volts, the gained energy is V electron-volts (eV). The spacing between successive current minima is approximately the first excitation energy in eV.</p>
+<h3>Why does current fall?</h3><p>After an inelastic collision, an electron may no longer have enough kinetic energy to overcome the small retarding potential near the collector.</p></div>
+</section>
+<section class="vl-page" id="page-pretest"><h2>Pretest</h2><div class="vl-card"><p>Answer these questions before starting the simulation.</p><div id="preQuiz"></div><button class="vl-btn" onclick="gradeQuiz('pre')">Submit pretest</button><div id="preResult" aria-live="polite"></div></div></section>
+<section class="vl-page" id="page-procedure"><h2>Procedure</h2><div class="vl-card"><ol>
+<li>Select a gas from the available gas buttons or add a custom gas using its first excitation energy.</li>
+<li>Adjust the accelerating voltage and gas pressure with the sliders or numerical input fields.</li>
+<li>Run the voltage sweep and observe the electrons moving through the tube.</li>
+<li>Observe the collector-current versus accelerating-voltage graph and identify successive minima.</li>
+<li>Record the minima in the observation table. Calculate the average spacing to estimate the excitation energy.</li>
+<li>Repeat the process for another gas and compare the measured values.</li></ol><div class="vl-callout">Tip: Use the spacing between successive minima rather than the first minimum alone. Contact potential can shift the whole curve.</div></div></section>
+<section class="vl-page" id="page-simulation"><h2>Simulation</h2>
+
+<h1>Franck–Hertz Experiment</h1>
+<p class="sub">Watch electrons cross a gas, give up energy in fixed steps and make it glow. Pick a gas, raise the voltage and read the atom’s first excitation energy from the dips in the current.</p>
+<div class="chips" id="chips" role="group" aria-label="Choose a gas"></div>
+
+
+<div class="vl-card"><h3>Manual experiment controls</h3><div class="vl-grid">
+<div class="vl-field"><label for="manualV">Accelerating voltage (V)</label><input id="manualV" type="number" min="0" max="100" step="0.1" value="0"></div>
+<div class="vl-field"><label for="manualP">Relative gas pressure</label><input id="manualP" type="number" min="0.2" max="1" step="0.05" value="0.60"></div>
+</div><p><button class="vl-btn" id="applyManual">Apply values</button> <button class="vl-btn secondary" id="runSweep2">Run / pause sweep</button></p>
+<h3>Add your own gas</h3><p class="mute">Enter a gas name and its known first excitation energy. The custom gas will be added to the selector for this session.</p>
+<div class="vl-grid">
+<div class="vl-field"><label for="customName">Gas name</label><input id="customName" placeholder="e.g. Custom gas"></div>
+<div class="vl-field"><label for="customSymbol">Symbol</label><input id="customSymbol" maxlength="4" placeholder="e.g. X"></div>
+<div class="vl-field"><label for="customEnergy">First excitation energy (eV)</label><input id="customEnergy" type="number" min="1" max="30" step="0.1" placeholder="e.g. 12.0"></div>
+</div><p><button class="vl-btn" id="addGas">Add gas to experiment</button></p><div id="customMsg" aria-live="polite"></div></div>
+<div class="vl-card"><h3>Select an apparatus element</h3><div class="vl-parts">
+<button class="vl-btn secondary selected" data-part="cathode">Heated cathode</button><button class="vl-btn secondary" data-part="grid">Accelerating grid</button><button class="vl-btn secondary" data-part="collector">Collector</button><button class="vl-btn secondary" data-part="gas">Gas atoms</button><button class="vl-btn secondary" data-part="electrons">Electrons</button>
+</div><p class="vl-part-info" id="partInfo">The heated cathode emits electrons when heated. These electrons enter the gas-filled tube.</p></div>
+<div class="vl-card"><h3>Observation table (editable)</h3><p class="mute">Enter the voltage positions of successive current minima. Add or remove rows as needed.</p>
+<div class="tw"><table id="obsTable"><thead><tr><th>Minimum number</th><th>Voltage (V)</th><th>Action</th></tr></thead><tbody><tr><td>1</td><td><input type="number" step="0.1" class="obsV" value="20.0"></td><td>—</td></tr><tr><td>2</td><td><input type="number" step="0.1" class="obsV" value="40.0"></td><td>—</td></tr><tr><td>3</td><td><input type="number" step="0.1" class="obsV" value="60.0"></td><td>—</td></tr></tbody></table></div>
+<button class="vl-btn secondary" id="addObs">Add reading</button> <button class="vl-btn" id="calcObs">Calculate energy spacing</button><p id="obsResult" aria-live="polite"></p></div>
+<main class="wrap stage">
+<section class="view" id="view" aria-label="3D view of the Franck–Hertz tube">
+<canvas id="gl"></canvas>
+<div class="hud"><div><b id="hv">0.0</b><span>volts, accelerating</span></div><div><b id="hi">0</b><span>collector current</span></div></div>
+<p class="hint">Drag to orbit, scroll to zoom</p>
+</section>
+<aside class="panel">
+<h2 id="gname"></h2><p id="gdesc" class="mute"></p>
+<label for="v">Accelerating voltage <output id="vo"></output></label>
+<input type="range" id="v" min="0" max="90" step="0.1" value="0">
+<label for="p">Gas pressure (relative) <output id="po"></output></label>
+<input type="range" id="p" min="0.2" max="1" step="0.05" value="0.6">
+<div class="row"><button class="main" id="sweep">Pause sweep</button><button class="ghost" id="reset">Reset</button></div>
+<canvas id="plot" aria-label="Collector current against accelerating voltage"></canvas>
+<div class="stats"><div><b id="sE"></b><span>known first excitation</span></div><div><b id="sM">—</b><span>measured dip spacing</span></div><div><b id="sD">—</b><span>difference</span></div></div>
+</aside>
+</main>
+<section class="wrap"><h2>The gases side by side</h2><div class="tw"><table id="tbl"></table></div></section>
+<p class='vrbar'><button class='main' id='vr' disabled>VR not available here</button><span class='mute'>For supported VR headsets, open this page over HTTPS and use Enter VR.</span></p>
+</section>
+<section class="vl-page" id="page-posttest"><h2>Posttest</h2><div class="vl-card"><p>Check what you learned from the experiment.</p><div id="postQuiz"></div><button class="vl-btn" onclick="gradeQuiz('post')">Submit posttest</button><div id="postResult" aria-live="polite"></div></div></section>
+<section class="vl-page" id="page-references"><h2>References</h2><div class="vl-card"><ol><li>Franck, J. and Hertz, G. (1914), original electron-impact excitation experiments.</li><li>Standard undergraduate modern physics laboratory manuals: Franck–Hertz experiment.</li><li>Virtual Labs, Ministry of Education, Government of India – reference interface inspiration.</li></ol><p class="mute">The numerical gas values in this simulation are simplified educational reference values. Consult your laboratory manual for the values prescribed by your institution.</p></div></section>
+<section class="vl-page" id="page-feedback"><h2>Feedback</h2><div class="vl-card"><p>Share your feedback about this virtual experiment.</p><div class="vl-field"><label for="feedbackType">What would you like to comment on?</label><select id="feedbackType"><option>Simulation experience</option><option>Experiment theory</option><option>Quiz questions</option><option>Suggestion / issue</option></select></div><div class="vl-field"><label for="feedbackText">Your feedback</label><textarea id="feedbackText" rows="4" placeholder="Write your feedback here..."></textarea></div><button class="vl-btn" id="saveFeedback">Save feedback on this device</button><p id="feedbackMsg" aria-live="polite"></p></div></section>
+<section class="wrap notes">
+<article><h3>Apparatus</h3><p>A heated cathode releases electrons. A grid a few centimetres away accelerates them with voltage U₁. Behind the grid, a collector sits at a small retarding voltage of about 1.5 V and accepts only electrons that still carry enough energy.</p></article>
+<article><h3>What the dips mean</h3><p>Below the first excitation energy E₁ an atom can only bounce an electron elastically, so the current climbs smoothly. At E₁ the electron can hand over all its energy in one collision, and the gas glows. The current drops, then recovers, and the pattern repeats every E₁ volts.</p></article>
+<article><h3>Verifying the energy</h3><p>Each gas has its own energy ladder, so the spacing of the peaks identifies it. Choose a gas, sweep U₁, let the peaks appear, then compare the measured spacing with the known value. Raising the pressure sharpens the dips.</p></article>
+</section>
+<footer class="wrap">This is a simplified one-dimensional Monte Carlo model with a constant collision probability. Real tubes add a contact-potential offset of a few volts, so the first peak sits a little above E₁; the spacing between peaks is the reliable quantity. Mercury is not a noble gas and is included only as the classic 1914 reference.</footer>
+</main></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>const $=i=>document.getElementById(i);
+const G=[
+{id:'He',n:'Helium',z:2,E:19.8,I:24.6,c:'#ffd76a',g:'Warm yellow-white',d:'The highest first excitation energy of the set, so the sweep has to reach about 95 V.'},
+{id:'Ne',n:'Neon',z:10,E:18.7,I:21.6,c:'#ff7a2a',g:'Orange-red layers',d:'The showpiece. Dips are about 18.7 V apart (3p levels) and orange bands move toward the cathode as the voltage rises.'},
+{id:'Ar',n:'Argon',z:18,E:11.6,I:15.8,c:'#c39bff',g:'Violet-lilac',d:'First excitation near 11.6 eV, so the dips sit closer together than in neon.'},
+{id:'Kr',n:'Krypton',z:36,E:9.9,I:14.0,c:'#7df0c0',g:'Pale green-white',d:'Weaker binding gives dips about 9.9 V apart, so more peaks fit in a short sweep.'},
+{id:'Xe',n:'Xenon',z:54,E:8.3,I:12.1,c:'#78b4ff',g:'Cool blue',d:'The lowest excitation energy of the noble gases, about 8.3 eV, and the most peaks per sweep.'},
+{id:'Hg',n:'Mercury (reference)',z:80,E:4.9,I:10.4,c:'#8a7bff',g:'UV at 253.7 nm, shown violet',d:'Not a noble gas, but the original experiment: a heated vapour with dips every 4.9 V.'}];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let gi=1,V=0,P=.6,Vr=1.5,vmax=90,curve=[],peaks=[],sweep=!reduce,dirty=true,step3=null,rnd=null,vrUi=null,vrDirty=false;
+const g=()=>G[gi];
+function cur(v){const i=Math.min(curve.length-2,Math.max(0,Math.floor(v/.4))),f=Math.min(1,Math.max(0,v/.4-i));return curve[i][1]*(1-f)+curve[i+1][1]*f}
+function calc(){
+ const E=g().E,st=.4,S=80,N=300,pc=Math.min(.9,P*.45);curve=[];
+ for(let v=0;v<=vmax+1e-6;v+=st){let ok=0;
+  for(let n=0;n<N;n++){let e=Math.random()*.3;for(let s=0;s<S;s++){e+=v/S;if(e>=E&&Math.random()<pc)e-=E}if(e>Vr)ok++}
+  curve.push([v,ok/N*(.25+.75*v/vmax)])}
+ const y=curve.map((p,i)=>{let a=0,c=0;for(let k=-2;k<=2;k++){const q=curve[i+k];if(q){a+=q[1];c++}}return a/c}),w=Math.round(E*.55/st);
+ peaks=[];
+ for(let i=w;i<y.length-w;i++){let m=true;for(let k=-w;k<=w;k++)if(y[i+k]>y[i]){m=false;break}
+  if(m&&y[i]>.15&&(!peaks.length||curve[i][0]-peaks[peaks.length-1][0]>E*.5))peaks.push([curve[i][0],y[i]])}
+}
+function sync(){
+ $('v').value=V;$('vo').textContent=V.toFixed(1)+' V';$('hv').textContent=V.toFixed(1);$('hi').textContent=Math.round(cur(V)*100);
+ const pk=peaks.filter(p=>p[0]<=V),d=pk.slice(1).map((p,i)=>p[0]-pk[i][0]),m=d.length?d.reduce((a,b)=>a+b)/d.length:0;
+ $('sM').textContent=m?m.toFixed(1)+' V':'—';$('sD').textContent=m?(Math.abs(m-g().E)/g().E*100).toFixed(1)+' %':'—';dirty=true}
+function ui(){
+ const o=g();document.documentElement.style.setProperty('--acc',o.c);
+ $('gname').textContent=o.n;$('gdesc').textContent=o.d;$('sE').textContent=o.E+' eV';$('po').textContent=P.toFixed(2);
+ document.querySelectorAll('.chip').forEach((b,j)=>b.classList.toggle('on',j==gi));
+ document.querySelectorAll('#tbl tr[data-i]').forEach(r=>r.classList.toggle('on',r.dataset.i==gi));dirty=true;if(vrUi)vrUi()}
+function pick(i){gi=i;vmax=Math.round(G[i].E*4.8);V=Math.min(V,vmax);$('v').max=vmax;calc();ui();sync()}
+
+function draw(c,vr){c=c||$('plot');
+ const x=c.getContext('2d'),d=vr?2:Math.min(devicePixelRatio||1,2),W=vr?420:c.clientWidth,H=vr?260:c.clientHeight;
+ if(!W)return;
+ if(c.width!==Math.round(W*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+ x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);if(vr){x.fillStyle='#06205a';x.fillRect(0,0,W,H)}
+ const cs=getComputedStyle(document.documentElement),mu=vr?'#98a5c8':cs.getPropertyValue('--mute').trim(),ln=vr?'#a0b4ff2b':cs.getPropertyValue('--line').trim(),ac=g().c;
+ const m={l:34,r:8,t:vr?40:8,b:30},pw=W-m.l-m.r,ph=H-m.t-m.b,X=v=>m.l+v/vmax*pw,Y=i=>m.t+ph*(1-i/1.05);
+ x.font='11px "Bricolage Grotesque",sans-serif';x.fillStyle=mu;x.strokeStyle=ln;x.lineWidth=1;x.textAlign='center';
+ const ts=vmax>60?20:vmax>30?10:5;
+ for(let v=0;v<=vmax;v+=ts){x.beginPath();x.moveTo(X(v),m.t);x.lineTo(X(v),m.t+ph);x.stroke();x.fillText(v,X(v),H-15)}
+ x.fillText('Accelerating voltage (V)',m.l+pw/2,H-2);
+ x.save();x.translate(10,m.t+ph/2);x.rotate(-Math.PI/2);x.fillText('Collector current (a.u.)',0,0);x.restore();
+ const path=lim=>{x.beginPath();let f=1;curve.forEach(([v,i])=>{if(v>lim)return;f?x.moveTo(X(v),Y(i)):x.lineTo(X(v),Y(i));f=0})};
+ path(vmax);x.strokeStyle=ac;x.globalAlpha=.3;x.lineWidth=2;x.stroke();x.globalAlpha=1;
+ path(V);x.lineWidth=2.5;x.stroke();
+ x.lineTo(X(V),Y(0));x.lineTo(X(0),Y(0));x.closePath();
+ const gr=x.createLinearGradient(0,m.t,0,m.t+ph);gr.addColorStop(0,ac+'55');gr.addColorStop(1,ac+'00');x.fillStyle=gr;x.fill();
+ peaks.forEach(p=>{if(p[0]<=V){x.fillStyle=ac;x.beginPath();x.arc(X(p[0]),Y(p[1]),4,0,7);x.fill()}});
+ x.setLineDash([4,4]);x.strokeStyle=mu;x.beginPath();x.moveTo(X(V),m.t);x.lineTo(X(V),m.t+ph);x.stroke();x.setLineDash([]);
+ x.fillStyle='#fff';x.strokeStyle=ac;x.lineWidth=2;x.beginPath();x.arc(X(V),Y(cur(V)),4.5,0,7);x.fill();x.stroke();if(vr){x.textAlign='left';x.fillStyle=ac;x.font='700 16px Bricolage Grotesque,sans-serif';x.fillText(g().n+'   '+V.toFixed(1)+' V   current '+Math.round(cur(V)*100),m.l,18);x.fillStyle=mu;x.font='12px Bricolage Grotesque,sans-serif';x.fillText('known '+g().E+' eV   measured '+$('sM').textContent+'   difference '+$('sD').textContent,m.l,34)}}
+
+function init3D(){
+ const view=$('view'),cv=$('gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setClearColor(0,0);
+ const root=new THREE.Scene(),sc=new THREE.Group(),cam=new THREE.PerspectiveCamera(40,1,.01,100);root.add(sc);rnd=R;R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');
+ const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.6,roughness:.35},o));
+ const rotX=m=>{m.rotation.z=Math.PI/2;return m};
+ sc.add(new THREE.AmbientLight(0x8899cc,.75));
+ const l1=new THREE.PointLight(0xffffff,1.1,60);l1.position.set(-6,7,8);sc.add(l1);
+ const l2=new THREE.PointLight(0x6688ff,.7,60);l2.position.set(7,-3,-6);sc.add(l2);
+ sc.add(rotX(new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,10.4,48,1,true),new THREE.MeshStandardMaterial({color:0x9bbcff,transparent:true,opacity:.13,side:THREE.DoubleSide,roughness:.1,metalness:.1,depthWrite:false}))));
+ [-5.3,5.3].forEach(x=>{const c=rotX(new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.3,40),M(0x2a3350)));c.position.x=x;sc.add(c)});
+ const fill=rotX(new THREE.Mesh(new THREE.CylinderGeometry(1.33,1.33,9,40,1,true),new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})));
+ fill.position.x=-.05;sc.add(fill);
+ const cath=rotX(new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.7,24),new THREE.MeshStandardMaterial({color:0x331100,emissive:0xff5a1a,emissiveIntensity:1.3})));cath.position.x=-4.45;sc.add(cath);
+ const grid=new THREE.Group();
+ grid.add(new THREE.Mesh(new THREE.TorusGeometry(1.2,.05,8,40),M(0xc9d4ee)));
+ grid.add(new THREE.Mesh(new THREE.CircleGeometry(1.2,32),new THREE.MeshBasicMaterial({color:0x9fb4e6,wireframe:true,transparent:true,opacity:.5})));
+ grid.rotation.y=Math.PI/2;grid.position.x=3.1;sc.add(grid);
+ const col=rotX(new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.12,40),M(0x8a97b5,{metalness:.8,roughness:.3,emissive:0xffffff,emissiveIntensity:0})));col.position.x=4.35;sc.add(col);
+ const gh=new THREE.GridHelper(24,24,0x9fc2ff,0x4f7fd6);gh.position.y=-2.1;sc.add(gh);
+ const t=document.createElement('canvas');t.width=t.height=64;const tc=t.getContext('2d'),gr=tc.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');tc.fillStyle=gr;tc.fillRect(0,0,64,64);
+ const tex=new THREE.CanvasTexture(t);
+ const pts=(n,size)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));
+  const m=new THREE.Points(geo,new THREE.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));m.frustumCulled=false;sc.add(m);return m};
+ const NE=180,NG=400,eP=pts(NE,.3),gP=pts(NG,1.2);
+ const el=Array.from({length:NE},()=>({x:0,y:0,z:0,e:0,f:0,on:false})),gl=Array.from({length:NG},()=>({x:0,y:0,z:0,l:0}));
+ const XC=-4.1,XG=3.1,XP=4.25,L=XG-XC,col3=new THREE.Color();let gk=0,glow=0;
+ const rs=p=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.85;p.x=XC;p.y=Math.cos(a)*r;p.z=Math.sin(a)*r;p.e=.1+Math.random()*.3;p.f=0;p.on=true};
+ const labs=[['Heated cathode',-4.45],['Accelerating grid',3.1],['Collector',4.35]].map(([s,x])=>{const d=document.createElement('div');d.className='tag';d.textContent=s;view.appendChild(d);return [d,new THREE.Vector3(x,1.95,0)]});
+ const txt=(w,h,pw,qh)=>{const c=document.createElement('canvas');c.width=pw;c.height=qh;const tx=new THREE.CanvasTexture(c),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true}));m.set=(s,b,f)=>{const q=c.getContext('2d');q.clearRect(0,0,pw,qh);if(b){q.fillStyle=b;q.beginPath();q.roundRect?q.roundRect(0,0,pw,qh,22):q.rect(0,0,pw,qh);q.fill()}q.fillStyle=f||'#e8edfb';q.font='700 '+Math.round(qh*.36)+'px Bricolage Grotesque,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(s,pw/2,qh/2);tx.needsUpdate=true};return m};
+const desk=new THREE.Group(),hits=[],SL={};desk.add(new THREE.Mesh(new THREE.PlaneGeometry(1.34,.62),new THREE.MeshBasicMaterial({color:0x06205a,transparent:true,opacity:.92})));
+const gb=G.map((o,i)=>{const b=txt(.19,.13,190,130);b.position.set(-.525+i*.21,.2,.005);b.userData.fn=()=>pick(i);desk.add(b);hits.push(b);return b});
+const mk=(k,x0,w,y)=>{const bar=new THREE.Mesh(new THREE.PlaneGeometry(w,.012),new THREE.MeshBasicMaterial({color:0x3a4a7a}));bar.position.set(x0+w/2,y,.004);desk.add(bar);const hit=new THREE.Mesh(new THREE.PlaneGeometry(w+.06,.09),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));hit.position.set(x0+w/2,y,.006);hit.userData.sl=k;desk.add(hit);hits.push(hit);const hd=new THREE.Mesh(new THREE.SphereGeometry(.026,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));hd.position.set(x0,y,.02);desk.add(hd);const lb=txt(w,.06,Math.round(w*1000),60);lb.position.set(x0+w/2,y+.055,.005);desk.add(lb);SL[k]={x0,w,y,hd,lb}};
+mk('v',-.55,1.1,.03);mk('p',-.55,.5,-.17);
+const sw=txt(.26,.11,260,110),rsb=txt(.2,.11,200,110);sw.position.set(.2,-.17,.005);rsb.position.set(.46,-.17,.005);
+const lbl=()=>{$('sweep').textContent=sweep?'Pause sweep':'Run sweep';vrBtn()};
+sw.userData.fn=()=>{sweep=!sweep;if(sweep&&V>=vmax-.5)V=0;lbl()};rsb.userData.fn=()=>{V=0;sweep=false;sync();lbl()};
+[sw,rsb].forEach(b=>{desk.add(b);hits.push(b)});rsb.set('Reset','#1a2547');
+const vrBtn=()=>{G.forEach((o,i)=>gb[i].set(o.id,i==gi?o.c:'#1a2547',i==gi?'#0a0f1f':'#e8edfb'));sw.set(sweep?'Pause sweep':'Run sweep',g().c,'#0a0f1f')};
+const vrSl=()=>{const a=SL.v,b=SL.p;a.hd.position.x=a.x0+a.w*V/vmax;b.hd.position.x=b.x0+b.w*(P-.2)/.8;a.lb.set('Accelerating voltage   '+V.toFixed(1)+' V',0,'#98a5c8');b.lb.set('Gas pressure   '+P.toFixed(2),0,'#98a5c8')};
+vrUi=()=>{vrBtn();vrSl()};
+desk.position.set(0,.9,-.75);desk.rotation.x=-.75;desk.visible=false;root.add(desk);
+const pc=document.createElement('canvas'),ptx=new THREE.CanvasTexture(pc),plot=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5*260/420),new THREE.MeshBasicMaterial({map:ptx}));plot.position.set(0,1.8,-1.9);plot.rotation.x=.1;plot.visible=false;root.add(plot);
+const tags=[['Heated cathode',-4.45],['Accelerating grid',3.1],['Collector',4.35]].map(([s,x])=>{const m=txt(3,.7,300,70);m.set(s,'#080e20d0','#dbe6ff');m.position.set(x,2.3,0);m.visible=false;sc.add(m);return m});
+const rc=new THREE.Raycaster(),tm=new THREE.Matrix4();let act=null,vf=0;
+const ray=c=>{tm.identity().extractRotation(c.matrixWorld);rc.ray.origin.setFromMatrixPosition(c.matrixWorld);rc.ray.direction.set(0,0,-1).applyMatrix4(tm)};
+const press=c=>{ray(c);const h=rc.intersectObjects(hits,false)[0];if(!h)return;const u=h.object.userData;if(u.sl)act={c,o:h.object};else if(u.fn)u.fn()};
+[0,1].forEach(i=>{const c=R.xr.getController(i);c.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-1.6)]),new THREE.LineBasicMaterial({color:0xffffff})));c.add(new THREE.Mesh(new THREE.SphereGeometry(.012),new THREE.MeshBasicMaterial({color:0xffffff})));c.addEventListener('selectstart',()=>press(c));c.addEventListener('selectend',()=>{if(act&&act.c===c){const p=act.o.userData.sl=='p';act=null;if(p){calc();ui();sync()}}});root.add(c)});
+const vrStep=dt=>{vf++;if(act){ray(act.c);const h=rc.intersectObject(act.o,false)[0];if(h){const k=act.o.userData.sl,s=SL[k],f=Math.min(1,Math.max(0,(act.o.worldToLocal(h.point.clone()).x+s.w/2)/s.w));if(k=='v'){V=f*vmax;if(sweep){sweep=false;lbl()}sync()}else{P=Math.round((.2+f*.8)*20)/20;$('po').textContent=P.toFixed(2)}vrSl()}}
+const ss=R.xr.getSession();if(ss)for(const s of ss.inputSources){const a=s.gamepad&&s.gamepad.axes;if(a&&Math.abs(a[2]||0)>.25){V=Math.min(vmax,Math.max(0,V+a[2]*dt*vmax*.15));if(sweep){sweep=false;lbl()}sync()}}
+if(!act&&vf%4==0)vrSl();if(vrDirty&&vf%3==0){draw(pc,1);ptx.needsUpdate=true;vrDirty=false}};
+const vrb=$('vr');
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vrb.disabled=!ok;vrb.textContent=ok?'Enter VR':'VR not available here'}).catch(()=>{});
+vrb.onclick=async()=>{if(R.xr.isPresenting){R.xr.getSession().end();return}try{R.xr.setSession(await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']}))}catch(e){vrb.textContent='VR could not start'}};
+const vrMode=on=>{sc.scale.setScalar(on?.1:1);sc.position.set(0,on?1.2:0,on?-1.5:0);gh.visible=!on;desk.visible=plot.visible=on;tags.forEach(m=>m.visible=on);eP.material.size=on?.03:.3;gP.material.size=on?.12:1.2;root.background=on?new THREE.Color(0x06205a):null;vrb.textContent=on?'Exit VR':'Enter VR';if(on){vf=2;vrDirty=true;vrUi()}else rz()};
+R.xr.addEventListener('sessionstart',()=>vrMode(true));R.xr.addEventListener('sessionend',()=>vrMode(false));
+let th=.45,ph=1.25,rad=13.5,drag=false,px=0,py=0,auto=!reduce;
+ cv.addEventListener('pointerdown',e=>{drag=true;auto=false;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;th-=(e.clientX-px)*.006;ph=Math.min(2.4,Math.max(.4,ph-(e.clientY-py)*.006));px=e.clientX;py=e.clientY});
+ cv.addEventListener('pointerup',()=>{drag=false});
+ cv.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(22,Math.max(6,rad*(1+e.deltaY*.001)))},{passive:false});
+ const rz=()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h||R.xr.isPresenting)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+ new ResizeObserver(rz).observe(view);rz();
+ step3=dt=>{
+  const o=g(),E=o.E;col3.set(o.c);
+  const ep=eP.geometry.attributes.position.array,ec=eP.geometry.attributes.color.array;let nex=0;
+  for(let i=0;i<NE;i++){const p=el[i],j=i*3;
+   if(!p.on){if(Math.random()<.004+.06*Math.min(1,V/12))rs(p);else{ec[j]=ec[j+1]=ec[j+2]=0;continue}}
+   const dx=dt*2.2*Math.sqrt(p.e/E*6+.5);p.x+=dx;
+   if(p.x<XG){p.e+=V*dx/L;
+    if(p.e>=E&&Math.random()<P*1.1*dx){p.e-=E;nex++;const q=gl[gk++%NG];q.x=p.x;q.y=p.y;q.z=p.z;q.l=1}
+    p.y+=(Math.random()-.5)*.06;p.z+=(Math.random()-.5)*.06;const r=Math.hypot(p.y,p.z);if(r>1){p.y/=r;p.z/=r}
+   }else{if(!p.f)p.f=p.e>Vr?1:2;if(p.f==2||p.x>XP){p.on=false;ec[j]=ec[j+1]=ec[j+2]=0;continue}}
+   ep[j]=p.x;ep[j+1]=p.y;ep[j+2]=p.z;const k=Math.min(1,p.e/E);ec[j]=.35+.65*k;ec[j+1]=.65+.3*k;ec[j+2]=1-.55*k}
+  const gp=gP.geometry.attributes.position.array,gc=gP.geometry.attributes.color.array;
+  for(let i=0;i<NG;i++){const q=gl[i],j=i*3;q.l=Math.max(0,q.l-dt*1.2);gp[j]=q.x;gp[j+1]=q.y;gp[j+2]=q.z;const a=q.l*.55;gc[j]=col3.r*a;gc[j+1]=col3.g*a;gc[j+2]=col3.b*a}
+  eP.geometry.attributes.position.needsUpdate=eP.geometry.attributes.color.needsUpdate=gP.geometry.attributes.position.needsUpdate=gP.geometry.attributes.color.needsUpdate=true;
+  glow+=(Math.min(1,nex/2.5)-glow)*.08;fill.material.color.copy(col3);fill.material.opacity=.015+.17*glow;
+  col.material.emissive.copy(col3);col.material.emissiveIntensity=.1+cur(V)*.8;
+  const pres=R.xr.isPresenting;if(pres)vrStep(dt);if(auto)th+=dt*.1;
+  const k=rad*Math.max(1,1.4/cam.aspect);if(!pres){cam.position.set(k*Math.sin(ph)*Math.sin(th),k*Math.cos(ph),k*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0)}
+  R.render(root,cam);
+  const W=view.clientWidth,H=view.clientHeight;
+  if(!pres)labs.forEach(([d,v])=>{const p=v.clone().project(cam);d.style.transform='translate(-50%,-50%) translate('+((p.x*.5+.5)*W)+'px,'+((-p.y*.5+.5)*H)+'px)'})}
+}
+
+G.forEach((o,i)=>{const b=document.createElement('button');b.className='chip';b.innerHTML='<b>'+o.id+'</b><small>'+o.n.split(' ')[0]+'</small>';b.onclick=()=>pick(i);$('chips').appendChild(b)});
+$('tbl').innerHTML='<tr><th>Gas</th><th>Z</th><th>First excitation</th><th>Ionisation</th><th>Glow</th></tr>'+G.map((o,i)=>'<tr data-i="'+i+'"><td><b style="color:'+o.c+'">'+o.id+'</b> '+o.n+'</td><td>'+o.z+'</td><td>'+o.E+' eV</td><td>'+o.I+' eV</td><td>'+o.g+'</td></tr>').join('');
+document.querySelectorAll('#tbl tr[data-i]').forEach(r=>r.onclick=()=>pick(+r.dataset.i));
+$('v').oninput=e=>{V=+e.target.value;sweep=false;$('sweep').textContent='Run sweep';sync()};
+$('p').oninput=e=>{P=+e.target.value;calc();ui();sync()};
+$('sweep').onclick=()=>{sweep=!sweep;if(sweep&&V>=vmax-.5)V=0;$('sweep').textContent=sweep?'Pause sweep':'Run sweep'};
+$('reset').onclick=()=>{V=0;sweep=false;$('sweep').textContent='Run sweep';sync()};
+if(!sweep)$('sweep').textContent='Run sweep';
+new ResizeObserver(()=>{dirty=true}).observe($('plot'));
+pick(1);
+try{init3D()}catch(e){$('view').insertAdjacentHTML('beforeend','<p class="fail">The 3D view needs WebGL, which this browser has turned off. The voltage controls and current curve still work.</p>')}
+let t0=performance.now();
+function loop(now){const dt=Math.min(.05,(now-t0)/1000);t0=now;
+ if(sweep){V+=dt*vmax/26;if(V>vmax)V=0;sync()}
+ if(dirty){draw();vrDirty=true;dirty=false}
+ if(step3)step3(dt);
+ }
+if(rnd)rnd.setAnimationLoop(loop);else{const f=n=>{loop(n);requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+// Navigation: Virtual Labs-style sections
+document.querySelectorAll('.vl-nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.vl-nav button').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('.vl-page').forEach(p=>p.classList.toggle('active',p.id==='page-'+btn.dataset.page));
+ document.querySelector('.vl-crumb').textContent='Physical Sciences › Basics of Physics › '+btn.textContent;
+ if(btn.dataset.page==='simulation'){setTimeout(()=>{if(typeof draw==='function')draw();},80)}
+ window.scrollTo({top:0,behavior:'smooth'});
+}));
+// Short objective quizzes with instant scoring
+const quizBank={
+ pre:[
+  ['What is emitted by the heated cathode?',['Protons','Electrons','Neutrons','Photons'],1],
+  ['What does an inelastic collision do to an electron?',['Changes its direction only','Transfers energy to an atom','Creates a proton','Stops all atomic motion'],1],
+  ['Which graph is studied in this experiment?',['Pressure vs time','Current vs accelerating voltage','Mass vs volume','Wavelength vs distance'],1],
+  ['The first excitation energy is commonly expressed in:',['eV','kg','tesla','metre'],0]
+ ],
+ post:[
+  ['What causes the current minima in the Franck–Hertz curve?',['Elastic collisions only','Inelastic excitation collisions','Higher gas pressure alone','Cathode cooling'],1],
+  ['Which quantity is most reliable for estimating excitation energy?',['First minimum position only','Spacing between successive minima','Maximum current','Tube length'],1],
+  ['If the excitation energy is 11.6 eV, the approximate spacing of successive minima is:',['5.8 V','11.6 V','23.2 V','116 V'],1],
+  ['Why is a retarding potential used near the collector?',['To heat the cathode','To reject electrons with insufficient energy','To ionize all gas atoms','To increase gas pressure'],1],
+  ['Does each gas have its own characteristic excitation energies?',['Yes','No'],0]
+ ]
+};
+function renderQuiz(which){const host=$(which+'Quiz');if(!host)return;host.innerHTML=quizBank[which].map((q,i)=>`<div class="vl-quiz-q"><b>${i+1}. ${q[0]}</b>${q[1].map((a,j)=>`<label><input type="radio" name="${which}q${i}" value="${j}"><span>${a}</span></label>`).join('')}</div>`).join('')}
+function gradeQuiz(which){let score=0,answered=0;quizBank[which].forEach((q,i)=>{const a=document.querySelector(`input[name="${which}q${i}"]:checked`);if(a){answered++;if(+a.value===q[2])score++}});const result=$(which+'Result');result.textContent=`Score: ${score}/${quizBank[which].length} · Attempted: ${answered}/${quizBank[which].length}`;result.style.color=score>=Math.ceil(quizBank[which].length*.7)?'#247d58':'#b45b20'}
+renderQuiz('pre');renderQuiz('post');window.gradeQuiz=gradeQuiz;
+// Sync number inputs with the existing simulation sliders
+$('applyManual')?.addEventListener('click',()=>{const nv=Number($('manualV').value),np=Number($('manualP').value);if(!Number.isFinite(nv)||nv<0||nv>vmax){$('customMsg').textContent=`Enter a voltage between 0 and ${vmax} V.`;return}if(!Number.isFinite(np)||np<.2||np>1){$('customMsg').textContent='Pressure must be between 0.20 and 1.00.';return}V=nv;P=np;$('v').value=V;$('p').value=P;sweep=false;$('sweep').textContent='Run sweep';calc();ui();sync();$('customMsg').textContent='Experimental values applied.'});
+$('runSweep2')?.addEventListener('click',()=>$('sweep').click());
+$('v')?.addEventListener('input',()=>{if($('manualV'))$('manualV').value=V.toFixed(1)});
+$('p')?.addEventListener('input',()=>{if($('manualP'))$('manualP').value=P.toFixed(2)});
+// Add a custom gas to the current browser session
+$('addGas')?.addEventListener('click',()=>{
+ const name=$('customName').value.trim(),id=$('customSymbol').value.trim(),E=Number($('customEnergy').value);
+ if(!name||!id||!Number.isFinite(E)||E<1||E>30){$('customMsg').textContent='Please enter a gas name, symbol and excitation energy from 1 to 30 eV.';return}
+ if(G.some(x=>x.id.toLowerCase()===id.toLowerCase())){$('customMsg').textContent='That symbol already exists. Please choose a different one.';return}
+ const colors=['#55b7d8','#e59ac5','#a3b86c','#d6a35c'];const o={id,n:name,z:'—',E,I:E+3,c:colors[G.length%colors.length],g:'Custom colour',d:`User-entered gas model with first excitation energy ${E} eV.`};G.push(o);
+ const i=G.length-1,b=document.createElement('button');b.className='chip';b.innerHTML=`<b>${o.id}</b><small>${o.n.split(' ')[0]}</small>`;b.addEventListener('click',()=>pick(i));$('chips').appendChild(b);
+ const row=document.createElement('tr');row.dataset.i=i;row.innerHTML=`<td><b style="color:${o.c}">${o.id}</b> ${o.n}</td><td>—</td><td>${E} eV</td><td>—</td><td>Custom</td>`;row.addEventListener('click',()=>pick(i));$('tbl').appendChild(row);
+ pick(i);$('customMsg').textContent=`${name} added. Select it from the gas buttons whenever you need it.`;
+});
+// Apparatus element guide: select a component to learn its role
+const partCopy={
+ cathode:'The heated cathode emits electrons by thermionic emission. These electrons begin their journey through the gas tube.',
+ grid:'The accelerating grid creates the electric field that increases electron kinetic energy. The accelerating voltage is controlled above.',
+ collector:'The collector measures electrons that retain enough kinetic energy to overcome the retarding potential.',
+ gas:'Gas atoms collide with moving electrons. At specific energies, inelastic collisions excite the atoms.',
+ electrons:'Electrons gain energy between collisions. When they excite an atom, they lose a discrete amount of kinetic energy.'
+};
+document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-part]').forEach(x=>x.classList.toggle('selected',x===b));$('partInfo').textContent=partCopy[b.dataset.part]}));
+// Editable observation table
+$('addObs')?.addEventListener('click',()=>{const tb=$('obsTable').querySelector('tbody'),n=tb.rows.length+1,r=tb.insertRow();r.innerHTML=`<td>${n}</td><td><input type="number" step="0.1" class="obsV" placeholder="Enter voltage"></td><td><button class="vl-btn secondary removeObs" type="button">Remove</button></td>`;r.querySelector('.removeObs').addEventListener('click',()=>{r.remove();[...tb.rows].forEach((row,i)=>row.cells[0].textContent=i+1)})});
+$('calcObs')?.addEventListener('click',()=>{const vals=[...document.querySelectorAll('.obsV')].map(x=>Number(x.value)).filter((v,i,a)=>xValid(v));function xValid(v){return Number.isFinite(v)&&v>=0}vals.sort((a,b)=>a-b);if(vals.length<2){$('obsResult').textContent='Enter at least two valid voltage readings.';return}const diffs=vals.slice(1).map((v,i)=>v-vals[i]).filter(v=>v>0);if(!diffs.length){$('obsResult').textContent='Readings must be distinct and increasing.';return}const avg=diffs.reduce((a,b)=>a+b,0)/diffs.length;$('obsResult').textContent=`Average spacing = ${avg.toFixed(2)} V. Estimated first excitation energy ≈ ${avg.toFixed(2)} eV.`});
+// Keep feedback local; nothing is uploaded
+$('saveFeedback')?.addEventListener('click',()=>{const t=$('feedbackText').value.trim();$('feedbackMsg').textContent=t?'Thank you. Your feedback is noted in this page session.':'Please write a short feedback message first.'});
+
+</script>
+</body></html>
